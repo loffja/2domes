@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Libro Interactivo</title>
+<style>
+  body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #363636;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+  }
+
+.book {
+  width: 400px;
+  height: 600px;
+  perspective: 1500px;
+  z-index: 20; /* nuevo */
+  position: relative; /* necesario para que z-index funcione */
+}
+
+
+  .cover, .page {
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    backface-visibility: hidden;
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+    padding: 20px;
+    box-sizing: border-box;
+    transition: transform 1s;
+  }
+
+  .cover {
+    background: #f9b7b7; 
+    border: 5px solid white;
+    position: relative;
+  }
+
+  .cover .tag {
+    position: absolute;
+    top: 30px; 
+    right: 10px;
+    background: #fff0f5;
+    color: #000000;
+    padding: 7px 12px;
+    border-radius: 12px;
+    font-weight: bold;
+    font-size: 14px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+  }
+
+  .cover .oso {
+    width: 180px;
+    margin-bottom: 10px;
+  }
+
+  .cover .candado {
+    width: 50px;
+    margin-bottom: 20px;
+  }
+
+  .cover .historia {
+    font-size: 18px;
+    font-weight: bold;
+    color: #000000;
+    text-align: center;
+    margin-bottom: 5px;
+  }
+
+  .cover input {
+    padding: 12px;
+    font-size: 16px;
+    width: 80%;
+    margin-bottom: 15px;
+    text-align: center;
+    border-radius: 12px;
+    border: 2px solid #ececec;
+    background: transparent;
+    outline: none;
+    transition: 0.3s;
+    color: #000000;
+  }
+
+  .cover input::placeholder {
+    color: #ffffff;
+  }
+
+  .cover input:focus {
+    border-color: #555555;
+    box-shadow: 0 0 10px rgba(0,0,0,0.2);
+  }
+
+  .cover button {
+    padding: 12px 25px;
+    font-size: 16px;
+    cursor: pointer;
+    border-radius: 12px;
+    border: none;
+    background: #000000;
+    color: white;
+    font-weight: bold;
+    transition: 0.3s;
+    margin-bottom: 20px;
+  }
+
+  .cover button:hover {
+    background: #333333;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+  }
+
+  .error-msg {
+    color: red;
+    font-weight: bold;
+    text-align: center;
+    margin-top: 10px;
+  }
+
+  .page {
+    transform: rotateY(180deg);
+    text-align: center;
+    border-radius: 15px;
+    padding: 30px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    border: 5px solid white; 
+  }
+
+  /* Fondos bonitos para cada página */
+  #page1 {
+    background: linear-gradient(135deg, #ffe6f0, #ffcce0);
+  }
+
+  #page2 {
+    background: linear-gradient(135deg, #ffe6f0, #ffe6f0);
+  }
+
+  #page3 {
+    background: linear-gradient(135deg, #ffe6f0, #ffe6f0);
+  }
+
+  .page h2 {
+    color: #000000;
+    margin-bottom: 15px;
+  }
+
+  .page p {
+    font-size: 16px;
+    line-height: 1.5;
+    color: #000000;
+    background: rgba(255,255,255,0.8);
+    padding: 12px 15px;
+    border-radius: 12px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    text-align: justify;
+  }
+
+.page-image {
+  margin: 15px 0;       /* espacio arriba y abajo */
+  max-width: 90%;       /* ahora ocupa hasta el 90% del contenedor */
+  max-height: 300px;    /* altura máxima mayor */
+  border-radius: 12px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+  object-fit: cover;    /* mantiene la proporción y recorta si es necesario */
+}
+
+  .book.flipped .cover {
+    transform: rotateY(-180deg);
+  }
+
+  .book.flipped .page {
+    transform: rotateY(0deg);
+  }
+
+  .navigation {
+    margin-top: 30px;
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+  }
+
+  .navigation button {
+    padding: 10px 20px;
+    cursor: pointer;
+    border-radius: 10px;
+    border: none;
+    background: #000000;
+    color: white;
+    font-weight: bold;
+    transition: 0.3s;
+  }
+
+  .navigation button:hover {
+    background: #333333;
+  }
+
+  @keyframes shake {
+    0% { transform: translateX(0); }
+    20% { transform: translateX(-10px); }
+    40% { transform: translateX(10px); }
+    60% { transform: translateX(-10px); }
+    80% { transform: translateX(10px); }
+    100% { transform: translateX(0); }
+  }
+
+  .shake {
+    animation: shake 0.5s;
+  }
+
+  .arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 23px;
+  color: #050505;
+  cursor: pointer;
+  user-select: none;
+  background: transparent;
+  border-radius: 50%;
+  width: 50px;
+  height: 50px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  box-shadow: transparent;
+}
+
+.arrow-right {
+  right: -10px;
+}
+
+.arrow-left {
+  left: -10px;
+}
+
+#floating-objects {
+  position: fixed;
+  left: 0; top: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.floating-kiss {
+  position: absolute;
+  pointer-events: none;
+  will-change: transform, opacity;
+  user-select: none;
+}
+
+</style>
+</head>
+<body>
+
+<div id="floating-objects"></div>
+<div class="book" id="book">
+  <div class="cover" id="cover">
+    <div class="tag">Nuestro 2do aniversario &lt;3</div>
+    <img src="oso.gif" alt="Oso Besando" class="oso">
+    <div class="historia">Ingresa la clave bb💗</div>
+    <img src="candado.png" width="50" alt="Candado" class="candado">
+    <input type="password" id="codeInput" placeholder="Nuestra fecha" maxlength="6" oninput="onlyDigits(this)">
+    <button onclick="unlockBook()">Aceptar</button>
+    <div id="error" class="error-msg"></div>
+  </div>
+
+  <div class="page" id="page1">
+    <h2>Feliz aniversario bebé💗</h2>
+    <img src="mor.gif" alt="Gif 1" class="page-image">
+    <p>Desde que llegaste a mi vida, todo ha cambiado para mejor. Cada momento contigo se siente único, y cada sonrisa tuya ilumina incluso mis días más oscuros. No hay palabras suficientes para explicar lo que siento por ti, porque mi amor va más allá de lo que se puede decir: es un sentimiento constante, profundo y verdadero💗</p>
+    <div class="navigation">
+      <div></div>
+      <div class="arrow arrow-right" onclick="nextPage()">➤</div>
+    </div>
+  </div>
+
+  <div class="page" id="page2" style="display:none">
+    <h2>Eres lo mejor que tengo💗</h2>
+    <img src="becho.gif" alt="Gif 1" class="page-image">
+    <p>Te amo con todo mi corazón, con cada pensamiento y con cada latido. Eres la persona que hace que mi mundo tenga sentido, la razón detrás de mis sonrisas y la paz en mis momentos de inquietud. Quiero que sepas que estar a tu lado es lo que más deseo, y que mi amor por ti es inquebrantable. Eres mi inspiración, mi alegría y mi refugio💗</p>
+    <div class="navigation">
+      <div class="arrow arrow-left" onclick="prevPage()">◀</div>
+      <div class="arrow arrow-right" onclick="nextPage()">➤</div>
+    </div>
+  </div>
+
+<div class="page" id="page3" style="display:none">
+  <h2>Para mi niña preciosa💗</h2>
+
+  <!-- Imagen agregada arriba del texto -->
+  <img src="foto.jpg" alt="Imagen romántica final" class="page-image">
+
+  <p>Gracias por ser tú, por existir y por dejarme amarte. Cada día contigo es un regalo, y cada instante sin ti solo me recuerda cuánto te extraño. Espero poder verte y abrazarte pronto💗💗</p>
+  
+  <div class="navigation">
+    <div class="arrow arrow-left" onclick="prevPage()">◀</div>
+    <div></div>
+  </div>
+</div>
+
+
+</div>
+
+<script>
+  const book = document.getElementById('book');
+  const cover = document.getElementById('cover');
+  const codeInput = document.getElementById('codeInput');
+  const errorDiv = document.getElementById('error');
+  const pages = [document.getElementById('page1'), document.getElementById('page2'), document.getElementById('page3')];
+  let currentPage = 0;
+
+  function onlyDigits(input) {
+    input.value = input.value.replace(/\D/g, '');
+  }
+
+  function unlockBook() {
+    const code = codeInput.value;
+    if(code === "240725") {
+      errorDiv.textContent = "";
+      book.classList.add('flipped');
+      pages[0].style.display = "flex";
+    } else {
+      errorDiv.textContent = "Código erróneo, prueba otra vez amor";
+      cover.classList.remove('shake');
+      void cover.offsetWidth;
+      cover.classList.add('shake');
+    }
+  }
+
+  function nextPage() {
+    if(currentPage < pages.length - 1) {
+      pages[currentPage].style.display = "none";
+      currentPage++;
+      pages[currentPage].style.display = "flex";
+    }
+  }
+
+  function prevPage() {
+    if(currentPage > 0) {
+      pages[currentPage].style.display = "none";
+      currentPage--;
+      pages[currentPage].style.display = "flex";
+    }
+  }
+  
+  // -----------------------------
+// PÉTALOS FLOTANDO
+// -----------------------------
+const container = document.getElementById('floating-objects');
+
+for(let i = 0; i < 30; i++) {
+  const kiss = document.createElement('div');
+  kiss.className = 'floating-kiss';
+  kiss.textContent = '💋';
+
+  // posición inicial aleatoria
+  kiss.style.left = Math.random() * window.innerWidth + 'px';
+  kiss.style.top = Math.random() * window.innerHeight + 'px';
+  kiss.style.fontSize = 20 + Math.random() * 20 + 'px'; // tamaño aleatorio
+  kiss.style.opacity = 0.5 + Math.random() * 0.5;
+  container.appendChild(kiss);
+
+  let topPos = parseFloat(kiss.style.top);
+  let leftPos = parseFloat(kiss.style.left);
+  const speed = 0.5 + Math.random() * 1.5;
+  const sway = Math.random() * 2 - 1;
+
+  setInterval(() => {
+    topPos += speed;
+    leftPos += sway;
+
+    if(topPos > window.innerHeight) topPos = -50;
+    if(leftPos > window.innerWidth) leftPos = 0;
+    if(leftPos < 0) leftPos = window.innerWidth;
+
+    kiss.style.top = topPos + 'px';
+    kiss.style.left = leftPos + 'px';
+    kiss.style.transform = `rotate(${topPos + leftPos}deg)`;
+  }, 30);
+}
+</script>
+
+</body>
+</html>
